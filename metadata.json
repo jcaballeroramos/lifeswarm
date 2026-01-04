@@ -1,0 +1,7 @@
+{
+  "name": "LifeSwarm: Boids Simulation",
+  "description": "An interactive Artificial Life simulation demonstrating the Boids flocking algorithm with generative ambient audio and AI-powered explanations.",
+  "requestFramePermissions": [
+    "camera"
+  ]
+}
