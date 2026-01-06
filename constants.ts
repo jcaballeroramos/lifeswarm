@@ -19,7 +19,7 @@ export const INITIAL_PARAMS: SimulationParams = {
   cursorRadius: 100,
   cursorReactionOpacity: 0.8,
   cursorVisualSize: 2,
-  instrument: 'Pluck',
+  instrument: 'Retro', // Default to Retro (Surf Guitar style)
 };
 
 export const PALETTES: Record<string, string[]> = {
@@ -68,53 +68,78 @@ Boids is an artificial life program... (context remains the same)
 export const SCALES = {
     MAJOR_PENTATONIC: [0, 2, 4, 7, 9, 12],
     MINOR_PENTATONIC: [0, 3, 5, 7, 10, 12],
+    BLUES_MINOR: [0, 3, 5, 6, 7, 10, 12], 
     LYDIAN: [0, 2, 4, 6, 7, 9, 11, 12],
     DORIAN: [0, 2, 3, 5, 7, 9, 10, 12],
-    HARMONIC_RESONANCE: [0, 4, 7, 11, 14, 18], // Major 11th spread for resonance
+    HARMONIC_RESONANCE: [0, 4, 7, 11, 14, 18],
     WHOLE_TONE: [0, 2, 4, 6, 8, 10, 12],
     PHRYGIAN: [0, 1, 3, 5, 7, 8, 10, 12],
     MIXOLYDIAN: [0, 2, 4, 5, 7, 9, 10, 12],
+    // New Scale for Chicha
+    ANDEAN_PENTATONIC: [0, 3, 5, 7, 10, 12], // Similar to Minor Pentatonic but used differently
+    HARMONIC_MINOR: [0, 2, 3, 5, 7, 8, 11, 12], 
 };
 
 // Chord Progressions definition
 export const CHORD_SETS = {
-    // Calm: C Major 9 -> F Major 7
+    // CHICHA PERUANA: A Minor -> C Major -> G Major -> E Major (Phrygian dominant turn)
+    CHICHA: [
+        { rootFreq: 110.00, scale: SCALES.ANDEAN_PENTATONIC }, // A2 Minor
+        { rootFreq: 130.81, scale: SCALES.MAJOR_PENTATONIC },  // C3 Major
+        { rootFreq: 98.00, scale: SCALES.MIXOLYDIAN },         // G2 Major
+        { rootFreq: 82.41, scale: SCALES.HARMONIC_MINOR },     // E2 Major (Dominant)
+    ],
+    // Funky / Groove
+    FUNK: [
+        { rootFreq: 82.41, scale: SCALES.MIXOLYDIAN },
+        { rootFreq: 55.00, scale: SCALES.DORIAN },
+        { rootFreq: 82.41, scale: SCALES.BLUES_MINOR },
+        { rootFreq: 73.42, scale: SCALES.MIXOLYDIAN },
+    ],
+    // Smooth, Soulful
+    NEO_SOUL: [
+        { rootFreq: 155.56, scale: SCALES.MAJOR_PENTATONIC },
+        { rootFreq: 130.81, scale: SCALES.MINOR_PENTATONIC },
+        { rootFreq: 87.31, scale: SCALES.DORIAN },
+        { rootFreq: 116.54, scale: SCALES.MIXOLYDIAN },
+    ],
+    // Organic, Folk
+    FOLK: [
+        { rootFreq: 98.00, scale: SCALES.MAJOR_PENTATONIC },
+        { rootFreq: 130.81, scale: SCALES.LYDIAN },
+        { rootFreq: 146.83, scale: SCALES.MIXOLYDIAN },
+        { rootFreq: 98.00, scale: SCALES.MAJOR_PENTATONIC },
+    ],
     ETHEREAL: [
-        { rootFreq: 130.81, scale: SCALES.MAJOR_PENTATONIC }, // C3
-        { rootFreq: 174.61, scale: SCALES.LYDIAN },           // F3
+        { rootFreq: 130.81, scale: SCALES.MAJOR_PENTATONIC },
+        { rootFreq: 174.61, scale: SCALES.LYDIAN },
     ],
-    // Active: D Minor -> A Minor
     MELANCHOLY: [
-        { rootFreq: 146.83, scale: SCALES.DORIAN },           // D3
-        { rootFreq: 110.00, scale: SCALES.MINOR_PENTATONIC }, // A2
+        { rootFreq: 146.83, scale: SCALES.DORIAN },
+        { rootFreq: 110.00, scale: SCALES.MINOR_PENTATONIC },
     ],
-    // Chaos: E Phrygian dominant feel
     TENSION: [
-        { rootFreq: 82.41, scale: SCALES.MINOR_PENTATONIC },  // E2
-        { rootFreq: 123.47, scale: SCALES.LYDIAN },           // B2
+        { rootFreq: 82.41, scale: SCALES.MINOR_PENTATONIC },
+        { rootFreq: 123.47, scale: SCALES.LYDIAN },
     ],
-    // Sustained, consonant chords, wide intervals
     AMBIENT: [
-        { rootFreq: 65.41, scale: SCALES.MAJOR_PENTATONIC },  // C2
-        { rootFreq: 98.00, scale: SCALES.MAJOR_PENTATONIC },  // G2
+        { rootFreq: 65.41, scale: SCALES.MAJOR_PENTATONIC },
+        { rootFreq: 98.00, scale: SCALES.MAJOR_PENTATONIC },
     ],
-    // Faster harmonic rhythm, complex chords
     ENERGETIC: [
-        { rootFreq: 146.83, scale: SCALES.MIXOLYDIAN },       // D3
-        { rootFreq: 196.00, scale: SCALES.DORIAN },           // G3
-        { rootFreq: 220.00, scale: SCALES.MINOR_PENTATONIC }, // A3
-        { rootFreq: 174.61, scale: SCALES.LYDIAN },           // F3
+        { rootFreq: 146.83, scale: SCALES.MIXOLYDIAN },
+        { rootFreq: 196.00, scale: SCALES.DORIAN },
+        { rootFreq: 220.00, scale: SCALES.MINOR_PENTATONIC },
+        { rootFreq: 174.61, scale: SCALES.LYDIAN },
     ],
-    // Dissonant or unusual intervals
     MYSTICAL: [
-        { rootFreq: 110.00, scale: SCALES.PHRYGIAN },         // A2
-        { rootFreq: 155.56, scale: SCALES.WHOLE_TONE },       // Eb3 (approx)
-        { rootFreq: 138.59, scale: SCALES.HARMONIC_RESONANCE }, // C#3
+        { rootFreq: 110.00, scale: SCALES.PHRYGIAN },
+        { rootFreq: 155.56, scale: SCALES.WHOLE_TONE },
+        { rootFreq: 138.59, scale: SCALES.HARMONIC_RESONANCE },
     ],
-    // High Resonance: Lush, Major 11th based
     RESONANCE: [
-        { rootFreq: 130.81, scale: SCALES.HARMONIC_RESONANCE }, // C3 Major 11
-        { rootFreq: 164.81, scale: SCALES.LYDIAN },             // E3 Lydian
-        { rootFreq: 196.00, scale: SCALES.MAJOR_PENTATONIC },   // G3
+        { rootFreq: 130.81, scale: SCALES.HARMONIC_RESONANCE },
+        { rootFreq: 164.81, scale: SCALES.LYDIAN },
+        { rootFreq: 196.00, scale: SCALES.MAJOR_PENTATONIC },
     ]
 };

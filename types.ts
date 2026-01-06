@@ -16,7 +16,7 @@ export type CursorShape = 'circle' | 'ring' | 'square' | 'diamond' | 'target' | 
 
 export type BoundaryMode = 'wrap' | 'bounce';
 
-export type InstrumentType = 'Glass' | 'Pluck' | 'Retro' | 'Mallet' | 'Synth';
+export type InstrumentType = 'Glass' | 'Pluck' | 'Retro' | 'Mallet' | 'Synth' | 'Chime' | 'Drone' | '8Bit' | 'Flute' | 'Rhodes' | 'Marimba' | 'Koto';
 
 export interface SimulationParams {
   palette: PaletteName;

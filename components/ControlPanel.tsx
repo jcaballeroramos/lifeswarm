@@ -231,6 +231,13 @@ const ControlPanel: React.FC<ControlPanelProps> = ({ params, setParams, toggleAu
                         <option value="Retro">RETRO</option>
                         <option value="Mallet">MALLET</option>
                         <option value="Synth">SYNTH</option>
+                        <option value="Chime">CHIME</option>
+                        <option value="Drone">DRONE</option>
+                        <option value="8Bit">8-BIT</option>
+                        <option value="Flute">FLUTE</option>
+                        <option value="Rhodes">RHODES</option>
+                        <option value="Marimba">MARIMBA</option>
+                        <option value="Koto">KOTO</option>
                      </select>
                  </div>
                </div>
