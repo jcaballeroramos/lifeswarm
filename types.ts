@@ -4,7 +4,10 @@ export interface Boid {
   vx: number;
   vy: number;
   group: number;
-  lastCollision?: number; // Timestamp for visual feedback
+  lastCollision?: number;
+  // NEW: Organic movement properties
+  phase?: number; // Individual phase offset for turbulence
+  energy?: number; // Individual energy level
 }
 
 export type PaletteName = 'Sunset' | 'Ocean' | 'Forest' | 'Cyber' | 'Mono' | 'Neon' | 'Pastel' | 'Fire' | 'Matrix' | 'Berry' | 'Midnight' | 'Glacier' | 'Volcano' | 'CottonCandy' | 'Toxic' | 'Aurora' | 'Candy' | 'Blueprint' | 'Heatmap' | 'Firefly';
@@ -16,30 +19,57 @@ export type CursorShape = 'circle' | 'ring' | 'square' | 'diamond' | 'target' | 
 
 export type BoundaryMode = 'wrap' | 'bounce';
 
-export type InstrumentType = 'Glass' | 'Pluck' | 'Retro' | 'Mallet' | 'Synth' | 'Chime' | 'Drone' | '8Bit' | 'Flute' | 'Rhodes' | 'Marimba' | 'Koto';
+// Contemporary synthesis instruments
+export type InstrumentType = 
+  // Experimental / Contemporary
+  | 'Granular'   // Granular synthesis
+  | 'FM'         // FM synthesis
+  | 'Additive'   // Additive synthesis
+  | 'Noise'      // Filtered noise textures
+  // Classic synth
+  | 'Synth'      // Modern polysynth
+  | 'Lead'       // Cutting lead
+  | 'Acid'       // TB-303 style
+  | 'Pad'        // Soft evolving pad
+  // Organic
+  | 'Glass';     // Crystal clear sine
+
+// Rhythm style - contemporary electronic
+export type RhythmStyle = 
+  | 'Generative'  // Sparse, unpredictable, algorithmic
+  | 'Glitch'      // Broken, stuttery, IDM-style
+  | 'Microsound'  // Pointillist, granular textures
+  | 'Ambient'     // Slow drift, atmospheric
+  | 'IDM'         // Intelligent dance music
+  | 'Techno'      // Minimal Berlin-style
+  | 'House'       // Deep, not cheesy
+  | 'Drone'       // Very slow, sustained
+  | 'Chicha'      // Peruvian cumbia
+  | 'Funk';       // Groove-based
 
 export interface SimulationParams {
   palette: PaletteName;
   shape: ShapeType; 
   population: number;
   size: number;
-  opacity: number; // 0 to 1
-  friction: number; // 0 to 1
-  force: number; // Multiplier for steering forces
+  opacity: number;
+  friction: number;
+  force: number;
   alignment: number;
   cohesion: number;
   separation: number;
   visualRange: number;
   showTrails: boolean;
-  boundaryMode: BoundaryMode; // New Wall Mode
-  // Interaction Settings
+  boundaryMode: BoundaryMode;
   cursorTheme: CursorTheme;
   cursorShape: CursorShape;
   cursorRadius: number;
-  cursorReactionOpacity: number; // New variable for interaction opacity
-  cursorVisualSize: number; // New visual size slider
-  // Audio
+  cursorReactionOpacity: number;
+  cursorVisualSize: number;
   instrument: InstrumentType;
+  // NEW properties
+  rhythmStyle: RhythmStyle;
+  turbulence: number; // 0-1, organic movement intensity
 }
 
 export interface AudioState {

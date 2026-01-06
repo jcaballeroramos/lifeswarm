@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
-import { SimulationParams, PaletteName, ShapeType, CursorTheme, CursorShape, BoundaryMode, InstrumentType } from '../types';
-import { PALETTES, CURSOR_THEMES, INITIAL_PARAMS } from '../constants';
+import { SimulationParams, PaletteName, ShapeType, CursorTheme, CursorShape, InstrumentType, RhythmStyle } from '../types';
+import { PALETTES, CURSOR_THEMES, INITIAL_PARAMS, RHYTHM_TEMPOS } from '../constants';
 
 interface ControlPanelProps {
   params: SimulationParams;
@@ -18,24 +18,26 @@ const TOOLTIPS: Record<string, string> = {
   AUDIO: "Toggle the generative rhythmic sequencer.",
   CAM: "Enable Webcam for hand tracking interaction.",
   PALETTE: "Color theme applied to the flocking groups.",
-  SHAPE: "Geometric form of the entities. Directional shapes (Triangle, Chevron) rotate with velocity.",
+  SHAPE: "Geometric form of the entities. Directional shapes rotate with velocity.",
   CURSOR_THEME: "Color scheme for your interaction cursor (Repel/Attract colors).",
   CURSOR_SHAPE: "Geometric shape of your interaction cursor.",
   CURSOR_RAD: "The physics radius of the cursor influence.",
-  CURSOR_OPACITY: "How transparent the boids become when they touch the cursor (ghost effect).",
+  CURSOR_OPACITY: "How transparent the boids become when touched (ghost effect).",
   CURSOR_SIZE: "The visual size of the cursor icon.",
-  BOUNDARY: "Switch between 'WRAP' (teleport to other side) and 'BOUNCE' (deflect off walls).",
+  BOUNDARY: "Switch between 'WRAP' (teleport) and 'BOUNCE' (deflect).",
   TRAILS: "Show velocity indicators for flocking boids.",
-  POPULATION: "Total number of entities. More entities = more complex patterns.",
+  POPULATION: "Total number of entities (up to 15,000). More = complex patterns.",
   SIZE: "Radius/Scale of each boid.",
-  OPACITY: "Transparency (Alpha). Lower values create a ghostly trail effect.",
-  FRICTION: "Movement resistance. High friction = liquid motion. Low friction = icy space.",
+  OPACITY: "Transparency (Alpha). Lower values create ghostly trails.",
+  FRICTION: "Movement resistance. High = liquid. Low = icy.",
   FORCE: "Global strength multiplier for all steering behaviors.",
-  SEPARATION: "Personal space. Higher values force boids to spread out.",
-  ALIGNMENT: "Peer pressure. Boids steer towards the average heading of neighbors.",
-  COHESION: "Social instinct. Boids steer towards the center of the group.",
-  RAD: "Visual Radius. How far each boid can see around itself.",
-  INSTRUMENT: "Select the synthesizer timbre used for the generative audio.",
+  SEPARATION: "Personal space. Higher values spread boids out.",
+  ALIGNMENT: "Peer pressure. Boids steer towards group heading.",
+  COHESION: "Social instinct. Boids steer towards group center.",
+  RAD: "Visual Radius. How far each boid can see.",
+  INSTRUMENT: "Synthesis method: Granular, FM, Additive, classic synth voices.",
+  RHYTHM: "Contemporary electronic: Generative, Glitch, Microsound, IDM, Ambient...",
+  TURBULENCE: "Organic movement intensity. Higher = more natural, chaotic flow.",
 };
 
 const SliderControl: React.FC<{
@@ -106,22 +108,33 @@ const ControlPanel: React.FC<ControlPanelProps> = ({ params, setParams, toggleAu
   };
 
   const resetParams = () => {
-    // Keep current palette, but reset physics
     setParams({
         ...INITIAL_PARAMS,
         palette: params.palette, 
         cursorTheme: params.cursorTheme
     });
+    // Also rescatter boids
+    if ((window as any).lifeswarmRescatter) {
+      (window as any).lifeswarmRescatter();
+    }
   };
+  
+  const rescatter = () => {
+    if ((window as any).lifeswarmRescatter) {
+      (window as any).lifeswarmRescatter();
+    }
+  };
+
+  const tempoRange = RHYTHM_TEMPOS[params.rhythmStyle] || [100, 130];
 
   return (
     <div className="absolute top-4 left-6 z-10 font-mono flex flex-col pointer-events-auto w-72 transition-all duration-300">
       
-      {/* Header / Toggle */}
+      {/* Header */}
       <div className="bg-black/90 backdrop-blur-md p-3 rounded-t border border-white/10 flex justify-between items-center select-none shadow-lg">
          <div className="flex flex-col">
              <span className="text-xs font-bold text-teal-500 tracking-widest">ARTEFACTO</span>
-             <span className="text-[9px] text-gray-400 tracking-wider">LIFESWARM v0.9</span>
+             <span className="text-[9px] text-gray-400 tracking-wider">LIFESWARM v1.0</span>
          </div>
          <button 
             onClick={() => setIsCollapsed(!isCollapsed)}
@@ -131,7 +144,7 @@ const ControlPanel: React.FC<ControlPanelProps> = ({ params, setParams, toggleAu
          </button>
       </div>
 
-      {/* Main Content Area */}
+      {/* Main Content */}
       {!isCollapsed && (
         <div className="bg-black/80 backdrop-blur-xl p-4 border-x border-b border-white/10 space-y-4 shadow-2xl rounded-b flex flex-col">
           
@@ -163,9 +176,9 @@ const ControlPanel: React.FC<ControlPanelProps> = ({ params, setParams, toggleAu
             </button>
           </div>
 
-          <div className="space-y-4 overflow-y-auto pr-2 scrollbar-thin max-h-[50vh]">
+          <div className="space-y-4 overflow-y-auto pr-2 scrollbar-thin max-h-[55vh]">
             
-            {/* Appearance */}
+            {/* Aesthetics */}
             <div>
                <div className="text-[9px] text-gray-600 font-bold mb-2 border-b border-gray-800 pb-1">AESTHETICS</div>
                
@@ -176,7 +189,7 @@ const ControlPanel: React.FC<ControlPanelProps> = ({ params, setParams, toggleAu
                  onMouseLeave={() => setHoveredInfo(null)}
                >
                  <div className="flex justify-between items-center mb-1">
-                     <span className="text-[10px] font-bold text-gray-400 group-hover:text-teal-400">THEME</span>
+                     <span className="text-[10px] font-bold text-gray-400">THEME</span>
                      <select 
                         value={params.palette}
                         onChange={(e) => updateParam('palette', e.target.value as PaletteName)}
@@ -187,7 +200,6 @@ const ControlPanel: React.FC<ControlPanelProps> = ({ params, setParams, toggleAu
                         ))}
                      </select>
                  </div>
-                 {/* Palette Preview */}
                  <div className="flex h-1.5 w-full rounded-sm overflow-hidden gap-[1px] opacity-80 mt-1">
                     {PALETTES[params.palette]?.map((color, i) => (
                         <div key={i} style={{ backgroundColor: color }} className="flex-1" />
@@ -197,7 +209,7 @@ const ControlPanel: React.FC<ControlPanelProps> = ({ params, setParams, toggleAu
 
                {/* Shape Selector */}
                <div 
-                 className="mb-3 flex justify-between items-center group cursor-pointer"
+                 className="mb-3 flex justify-between items-center group"
                  onMouseEnter={() => setHoveredInfo("SHAPE")}
                  onMouseLeave={() => setHoveredInfo(null)}
                >
@@ -210,34 +222,67 @@ const ControlPanel: React.FC<ControlPanelProps> = ({ params, setParams, toggleAu
                </div>
             </div>
 
-            {/* Audio Settings */}
+            {/* Audio Settings - IMPROVED */}
             <div>
-               <div className="text-[9px] text-gray-600 font-bold mb-2 border-b border-gray-800 pb-1">AUDIO</div>
+               <div className="text-[9px] text-gray-600 font-bold mb-2 border-b border-gray-800 pb-1">
+                 AUDIO <span className="text-teal-600 ml-1">{tempoRange[0]}-{tempoRange[1]} BPM</span>
+               </div>
                
+               {/* Rhythm Style - Contemporary Electronic */}
+               <div 
+                 className="mb-3"
+                 onMouseEnter={() => setHoveredInfo("RHYTHM")}
+                 onMouseLeave={() => setHoveredInfo(null)}
+               >
+                 <div className="flex justify-between items-center">
+                     <span className="text-[10px] font-bold text-gray-400">RHYTHM</span>
+                     <select 
+                        value={params.rhythmStyle}
+                        onChange={(e) => updateParam('rhythmStyle', e.target.value as RhythmStyle)}
+                        className="bg-gray-900 border border-gray-700 text-teal-100 text-[10px] rounded px-1 py-0.5 outline-none focus:border-teal-500 uppercase cursor-pointer hover:bg-gray-800 transition-colors w-28"
+                     >
+                        <option value="Generative">GENERATIVE</option>
+                        <option value="Glitch">GLITCH</option>
+                        <option value="Microsound">MICROSOUND</option>
+                        <option value="Ambient">AMBIENT</option>
+                        <option value="IDM">IDM</option>
+                        <option value="Drone">DRONE</option>
+                        <option value="Techno">TECHNO</option>
+                        <option value="House">HOUSE</option>
+                        <option value="Chicha">CHICHA</option>
+                        <option value="Funk">FUNK</option>
+                     </select>
+                 </div>
+               </div>
+
+               {/* Instrument - Contemporary Synthesis */}
                <div 
                  className="mb-3"
                  onMouseEnter={() => setHoveredInfo("INSTRUMENT")}
                  onMouseLeave={() => setHoveredInfo(null)}
                >
                  <div className="flex justify-between items-center">
-                     <span className="text-[10px] font-bold text-gray-400 group-hover:text-teal-400">INSTRUMENT</span>
+                     <span className="text-[10px] font-bold text-gray-400">INSTRUMENT</span>
                      <select 
                         value={params.instrument}
                         onChange={(e) => updateParam('instrument', e.target.value as InstrumentType)}
                         className="bg-gray-900 border border-gray-700 text-teal-100 text-[10px] rounded px-1 py-0.5 outline-none focus:border-teal-500 uppercase cursor-pointer hover:bg-gray-800 transition-colors w-28"
                      >
-                        <option value="Glass">GLASS</option>
-                        <option value="Pluck">PLUCK</option>
-                        <option value="Retro">RETRO</option>
-                        <option value="Mallet">MALLET</option>
-                        <option value="Synth">SYNTH</option>
-                        <option value="Chime">CHIME</option>
-                        <option value="Drone">DRONE</option>
-                        <option value="8Bit">8-BIT</option>
-                        <option value="Flute">FLUTE</option>
-                        <option value="Rhodes">RHODES</option>
-                        <option value="Marimba">MARIMBA</option>
-                        <option value="Koto">KOTO</option>
+                        <optgroup label="Experimental">
+                          <option value="Granular">GRANULAR</option>
+                          <option value="FM">FM SYNTH</option>
+                          <option value="Additive">ADDITIVE</option>
+                          <option value="Noise">NOISE</option>
+                        </optgroup>
+                        <optgroup label="Classic Synth">
+                          <option value="Synth">POLYSYNTH</option>
+                          <option value="Lead">LEAD</option>
+                          <option value="Acid">ACID 303</option>
+                          <option value="Pad">PAD</option>
+                        </optgroup>
+                        <optgroup label="Organic">
+                          <option value="Glass">GLASS</option>
+                        </optgroup>
                      </select>
                  </div>
                </div>
@@ -254,7 +299,7 @@ const ControlPanel: React.FC<ControlPanelProps> = ({ params, setParams, toggleAu
                  onMouseLeave={() => setHoveredInfo(null)}
                >
                  <div className="flex justify-between items-center mb-1">
-                     <span className="text-[10px] font-bold text-gray-400 group-hover:text-teal-400">CURSOR COLOR</span>
+                     <span className="text-[10px] font-bold text-gray-400">CURSOR COLOR</span>
                      <select 
                         value={params.cursorTheme}
                         onChange={(e) => updateParam('cursorTheme', e.target.value as CursorTheme)}
@@ -278,7 +323,7 @@ const ControlPanel: React.FC<ControlPanelProps> = ({ params, setParams, toggleAu
                  onMouseLeave={() => setHoveredInfo(null)}
                >
                  <div className="flex justify-between items-center">
-                     <span className="text-[10px] font-bold text-gray-400 group-hover:text-teal-400">CURSOR SHAPE</span>
+                     <span className="text-[10px] font-bold text-gray-400">CURSOR SHAPE</span>
                      <select 
                         value={params.cursorShape}
                         onChange={(e) => updateParam('cursorShape', e.target.value as CursorShape)}
@@ -319,7 +364,7 @@ const ControlPanel: React.FC<ControlPanelProps> = ({ params, setParams, toggleAu
             <div>
                <div className="text-[9px] text-gray-600 font-bold mb-2 border-b border-gray-800 pb-1">FLOCKING RULES</div>
                
-               {/* Wall Mode Toggle */}
+               {/* Wall Mode */}
                <div 
                  className="mb-3 flex justify-between items-center group cursor-pointer"
                  onClick={() => updateParam('boundaryMode', params.boundaryMode === 'wrap' ? 'bounce' : 'wrap')}
@@ -340,10 +385,19 @@ const ControlPanel: React.FC<ControlPanelProps> = ({ params, setParams, toggleAu
                  onHover={setHoveredInfo} 
                  tooltipKey="TRAILS"
                />
+
+               {/* POPULATION - Increased to 15,000 */}
                <SliderControl 
-                  label="POPULATION" value={params.population} min={0} max={5000} step={100}
+                  label="POPULATION" value={params.population} min={0} max={15000} step={100}
                   onChange={(v) => updateParam('population', v)} onHover={setHoveredInfo} tooltipKey="POPULATION"
                />
+
+               {/* TURBULENCE - NEW */}
+               <SliderControl 
+                  label="TURBULENCE" value={params.turbulence} min={0} max={1} step={0.05}
+                  onChange={(v) => updateParam('turbulence', v)} onHover={setHoveredInfo} tooltipKey="TURBULENCE"
+               />
+
                <SliderControl 
                   label="SIZE" value={params.size} min={0.5} max={10} step={0.1} unit="px"
                   onChange={(v) => updateParam('size', v)} onHover={setHoveredInfo} tooltipKey="SIZE"
@@ -380,7 +434,12 @@ const ControlPanel: React.FC<ControlPanelProps> = ({ params, setParams, toggleAu
           </div>
           
           <div className="pt-2 border-t border-white/5 flex justify-between items-center shrink-0">
-             <span className="text-[9px] text-gray-600">PRESS 'R' TO RESCATTER</span>
+             <button 
+                onClick={rescatter}
+                className="text-[9px] text-gray-500 hover:text-teal-400 transition-colors cursor-pointer"
+             >
+                PRESS 'R' TO RESCATTER
+             </button>
              <button 
                 onClick={resetParams}
                 className="text-[9px] font-bold text-teal-500 hover:text-teal-300 border border-teal-800/50 px-2 py-0.5 rounded bg-teal-900/20 hover:bg-teal-900/40 transition-all"

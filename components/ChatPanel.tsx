@@ -5,7 +5,7 @@ import ReactMarkdown from 'react-markdown';
 const ChatPanel: React.FC = () => {
   const [isOpen, setIsOpen] = useState(false);
   const [messages, setMessages] = useState<{role: 'user' | 'ai', text: string}[]>([
-    { role: 'ai', text: 'Hello! I am your AI guide. Ask me about Boids, Flocking, or Artificial Life.' }
+    { role: 'ai', text: '**Welcome to LIFESWARM** - An experimental tool for visualizing collective behavior and audience dynamics.\n\nThis simulation uses **Boids algorithm** to show how individual agents form emergent patterns - similar to how audiences respond collectively to cinema.\n\nEach color represents a different audience segment. Watch how they naturally cluster and separate!\n\n**Try:**\n- Enable camera to interact with hand gestures\n- Press R to rescatter\n- Adjust parameters to explore different behaviors\n\nAsk me anything about the simulation!' }
   ]);
   const [input, setInput] = useState('');
   const [isLoading, setIsLoading] = useState(false);

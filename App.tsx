@@ -1,7 +1,7 @@
 import React, { useState } from 'react';
 import Simulation from './components/Simulation';
 import ControlPanel from './components/ControlPanel';
-import ChatPanel from './components/ChatPanel';
+import AboutPanel from './components/AboutPanel';
 import { INITIAL_PARAMS } from './constants';
 import { SimulationParams } from './types';
 
@@ -45,7 +45,7 @@ const App: React.FC = () => {
         toggleCamera={toggleCamera}
       />
 
-      <ChatPanel />
+      <AboutPanel />
       
       {/* Decorative corners */}
       <div className="absolute top-0 left-0 w-8 h-8 border-t-2 border-l-2 border-teal-500/30 m-2 pointer-events-none"></div>
